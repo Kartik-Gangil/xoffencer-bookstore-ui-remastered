@@ -3,6 +3,7 @@ import { IconButton } from '@mui/material';
 import { WbSunny, Brightness2 } from '@mui/icons-material'; // Sun and Moon icons from MUI
 import { motion, AnimatePresence } from 'framer-motion';
 import { ThemeContext } from '../../context/ThemeContext';
+import { useState } from 'react';
 
 // We need to install the icons package first!
 // Open your terminal and run: npm install @mui/icons-material
@@ -12,7 +13,7 @@ function ThemeToggleButton() {
   
   // We need to know which theme is active to show the correct icon.
   // We will get this from the MUI theme itself.
-  const [isDark, setIsDark] = React.useState(true);
+  const [isDark, setIsDark] = useState(true);
 
   const handleToggle = () => {
     toggleColorMode();
@@ -20,7 +21,7 @@ function ThemeToggleButton() {
   }
 
   return (
-    <IconButton onClick={handleToggle} color="text.primary" sx={{ width: 40, height: 40 }}>
+    <IconButton onClick={handleToggle} color="inherit" sx={{ width: 40, height: 40 }}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={isDark ? 'moon' : 'sun'}

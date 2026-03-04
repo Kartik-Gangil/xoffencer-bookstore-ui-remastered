@@ -21,10 +21,10 @@ const slideTabs = [
 ];
 
 function PublicationTabNavigation({ activeSlide, setActiveSlide }) {
-  const [isCollapsed, setIsCollapsed] = useState(true);
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   return (
-    <Box sx={{ position: 'fixed', top: '50%', right: 0, transform: 'translateY(-50%)', zIndex: 1000 }}>
+    <Box sx={{ position: 'fixed', top: '90%', right: 0, transform: 'translateY(-50%)', zIndex: 1000 }}>
       <motion.div
         animate={{ width: isCollapsed ? 56 : 'auto' }}
       >

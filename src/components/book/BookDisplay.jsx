@@ -1,4 +1,3 @@
-import React from 'react';
 import { Grid } from '@mui/material';
 import BookCard from './BookCard';
 import BookListItem from './BookListItem';

@@ -6,9 +6,9 @@ import { Box, GlobalStyles } from '@mui/material';
 
 
 // Import our components and images
-import ParticleEffects from './components/ui/ParticleEffects';
-import lightBg from './assets/images/bg-light.jpg';
-import darkBg from './assets/images/bg-dark.jpg';
+// import ParticleEffects from './components/ui/ParticleEffects';
+import lightBg from './assets/images/bg-light.png';
+import darkBg from './assets/images/bg-dark.png';
 
 const customScrollbarStyles = (theme) => ({
   // This works in WebKit-based browsers (Chrome, Safari, Edge)
@@ -17,20 +17,20 @@ const customScrollbarStyles = (theme) => ({
     height: '8px',
   },
   '*::-webkit-scrollbar-track': {
-    backgroundColor: theme.palette.scrollbar.track, // The background of the track
+    backgroundColor: theme.custom.scrollbar.track, // The background of the track
   },
   '*::-webkit-scrollbar-thumb': {
-    backgroundColor: theme.palette.scrollbar.thumb, // The color of the draggable handle
+    backgroundColor: theme.custom.scrollbar.thumb, // The color of the draggable handle
     borderRadius: '4px',
-    border: `2px solid ${theme.palette.scrollbar.track}`,
+    border: `2px solid ${theme.custom.scrollbar.track}`,
   },
   '*::-webkit-scrollbar-thumb:hover': {
-    backgroundColor: theme.palette.scrollbar.thumbHover, // The color when you hover
+    backgroundColor: theme.custom.scrollbar.thumbHover, // The color when you hover
   },
   // This is a fallback for Firefox
   '*': {
     scrollbarWidth: 'thin',
-    scrollbarColor: `${theme.palette.scrollbar.thumb} ${theme.palette.scrollbar.track}`,
+    scrollbarColor: `${theme.custom.scrollbar.thumb} ${theme.custom.scrollbar.track}`,
   },
 });
 

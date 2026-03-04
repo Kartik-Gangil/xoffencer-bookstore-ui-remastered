@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Container, Box, Typography } from '@mui/material';
 import { motion, AnimatePresence } from 'framer-motion';
-    
+
 // Import our separate slide components
 import { ProductInfoSlide } from './book-detail-slides/ProductInfoSlide';
 import { ParticipantsSlide } from './book-detail-slides/ParticipantsSlide';
@@ -11,6 +11,9 @@ import { CertificatesSlide } from './book-detail-slides/CertificatesSlide';
 
 import StickyTabNavigation from '../components/ui/StickyTabNavigation';
 import { getQueryParam } from '../utils/urlHelpers';
+import { useContext } from 'react';
+import { ApiContext } from '../context/ApiProvider';
+import { useLocation, useParams } from 'react-router-dom';
 
 // --- DEFINITIVE MOCK DATA ---
 // This data is complete and contains all fields needed by all slides.
@@ -54,20 +57,26 @@ const slideVariants = {
 
 // --- MAIN PAGE COMPONENT ---
 function BookDetailPage() {
-  const book = mockBookData;
+  const { bookId } = useParams()
 
+  const { fetchBookbyID, bookData } = useContext(ApiContext)
+
+  useEffect(() => {
+    fetchBookbyID(bookId)
+  }, [bookId])
+
+  const book = bookData || mockBookData;
   // This check prevents any crashes. The component will not render until the data is ready.
   if (!book) {
     return <Typography>Loading...</Typography>;
   }
-
   // --- ALL STATE AND LOGIC LIVES IN THE PARENT COMPONENT ---
   const [activeSlide, setActiveSlide] = useState(0);
   const [direction, setDirection] = useState(0);
-  
+
   const [selectedBinding, setSelectedBinding] = useState(book.formats[0].binding_type);
   const [selectedQuality, setSelectedQuality] = useState(book.formats[0].quality || 'Standard');
-  const [selectedLanguage, setSelectedLanguage] = useState(book.formats[0].language);
+  const [selectedLanguage, setSelectedLanguage] = useState(book?.formats[0]?.language);
   const [isAffiliateLink, setIsAffiliateLink] = useState(false);
 
   useEffect(() => { const refCode = getQueryParam('ref'); if (refCode) setIsAffiliateLink(true); }, []);
@@ -75,22 +84,22 @@ function BookDetailPage() {
   const availableBindings = useMemo(() => [...new Set(book.formats.map(f => f.binding_type))], [book.formats]);
   const availableQualities = useMemo(() => { const qualities = book.formats.filter(f => f.binding_type === selectedBinding).map(f => f.quality); return [...new Set(qualities)]; }, [book.formats, selectedBinding]);
   const availableLanguages = useMemo(() => { const languages = book.formats.filter(f => f.binding_type === selectedBinding && f.quality === selectedQuality).map(f => f.language); return [...new Set(languages)]; }, [book.formats, selectedBinding, selectedQuality]);
-  
+
   const selectedFormat = useMemo(() => {
     return book.formats.find(f => f.binding_type === selectedBinding && f.quality === selectedQuality && f.language === selectedLanguage) || null;
   }, [book.formats, selectedBinding, selectedQuality, selectedLanguage]);
-  
+
   const priceDetails = useMemo(() => { if (!selectedFormat) return { displayPrice: 'N/A', originalPrice: null, discount: null, isSale: false }; const mrp = parseFloat(selectedFormat.mrp); let finalPrice = mrp; let discountText = null; let salePrice = mrp; if (selectedFormat.sale_type && selectedFormat.sale_value) { if (selectedFormat.sale_type === 'percentage') { salePrice = mrp * (1 - parseFloat(selectedFormat.sale_value) / 100); discountText = `${selectedFormat.sale_value}% off`; } else if (selectedFormat.sale_type === 'flat') { salePrice = mrp - parseFloat(selectedFormat.sale_value); const percentOff = Math.round(((mrp - salePrice) / mrp) * 100); discountText = `${percentOff}% off`; } } finalPrice = salePrice; if (isAffiliateLink && selectedFormat.affiliate_discount_percentage) { finalPrice = salePrice * (1 - parseFloat(selectedFormat.affiliate_discount_percentage) / 100); } return { displayPrice: `₹${Math.round(finalPrice)}`, originalPrice: `₹${Math.round(mrp)}`, discount: discountText, isSale: finalPrice < mrp, }; }, [selectedFormat, isAffiliateLink]);
-  
-  const handleBindingChange = (event, newBinding) => { if (newBinding) { setSelectedBinding(newBinding); const firstAvailableQuality = book.formats.find(f => f.binding_type === newBinding)?.quality || 'Standard'; setSelectedQuality(firstAvailableQuality); const firstAvailableLanguage = book.formats.find(f => f.binding_type === newBinding && f.quality === firstAvailableQuality)?.language; setSelectedLanguage(firstAvailableLanguage); }};
-  const handleQualityChange = (event, newQuality) => { if (newQuality) { setSelectedQuality(newQuality); const firstAvailableLang = book.formats.find(f => f.binding_type === selectedBinding && f.quality === newQuality)?.language; setSelectedLanguage(firstAvailableLang); }};
+
+  const handleBindingChange = (event, newBinding) => { if (newBinding) { setSelectedBinding(newBinding); const firstAvailableQuality = book.formats.find(f => f.binding_type === newBinding)?.quality || 'Standard'; setSelectedQuality(firstAvailableQuality); const firstAvailableLanguage = book.formats.find(f => f.binding_type === newBinding && f.quality === firstAvailableQuality)?.language; setSelectedLanguage(firstAvailableLanguage); } };
+  const handleQualityChange = (event, newQuality) => { if (newQuality) { setSelectedQuality(newQuality); const firstAvailableLang = book.formats.find(f => f.binding_type === selectedBinding && f.quality === newQuality)?.language; setSelectedLanguage(firstAvailableLang); } };
   const handleLanguageChange = (event, newLanguage) => { if (newLanguage) setSelectedLanguage(newLanguage); };
-  
+
   // We now pass all the necessary state and handlers down to the child slides as props
   const slides = [
-    <ProductInfoSlide 
-      key="product-info" 
-      book={book} 
+    <ProductInfoSlide
+      key="product-info"
+      book={book}
       selectedFormat={selectedFormat}
       priceDetails={priceDetails}
       availableBindings={availableBindings}
@@ -109,7 +118,7 @@ function BookDetailPage() {
     <TableOfContentsSlide key="toc" book={book} />,
     <CertificatesSlide key="certs" />,
   ];
-  
+
   const setSlide = (newSlide) => {
     const newDirection = newSlide > activeSlide ? 1 : -1;
     setDirection(newDirection);

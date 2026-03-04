@@ -17,7 +17,7 @@ const mockPartners = [
 export function PartnersSlide() {
   return (
     <Box sx={{ width: '100%', textAlign: 'center' }}>
-        <Typography variant="h2" sx={{ mb: 4, fontWeight: 'bold' }}>
+          <Typography variant="h2" sx={{ mb: 4, fontWeight: 'bold', color: '#F3EDE6', }}>
             Our Partners
         </Typography>
         <Paper 

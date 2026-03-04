@@ -1,4 +1,3 @@
-import React from 'react';
 import { Card, CardContent, CardMedia, Typography } from '@mui/material';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -12,7 +11,7 @@ function AuthorCard({ author }) {
         transition={{ duration: 0.2 }}
         style={{ height: '100%' }}
       >
-        <Card sx={{
+        <Card variant="wood" sx={{
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
@@ -21,7 +20,7 @@ function AuthorCard({ author }) {
           backdropFilter: 'blur(10px)',
           borderRadius: 2,
         }}>
-          <CardMedia
+          <CardMedia 
             component="img"
             sx={{
               width: 140,

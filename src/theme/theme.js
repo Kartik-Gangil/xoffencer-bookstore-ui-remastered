@@ -13,8 +13,8 @@ const theme = createTheme({
 
     // --- BACKGROUND COLORS ---
     background: {
-      default: '#BDC1C8', // Silver Frost (Light Mode background)
-      paper: '#162735',   // Deep Ocean Blue (Dark Mode background)
+      default: '#462C1D', // Silver Frost (Light Mode background)
+      paper: '#462C1D',   // Deep Ocean Blue (Dark Mode background)
     },
     
     // --- TEXT COLORS ---

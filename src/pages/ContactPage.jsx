@@ -7,6 +7,7 @@ import { GeneralInquirySlide } from './contact-slides/GeneralInquirySlide';
 import { PublicationInquirySlide } from './contact-slides/PublicationInquirySlide';
 import { LocationsSlide } from './contact-slides/LocationsSlide';
 import ContactTabNavigation from '../components/ui/ContactTabNavigation';
+import { useEffect } from 'react';
 
 const slideVariants = {
   enter: (direction) => ({ x: direction > 0 ? '100vw' : '-100vw', opacity: 0 }),
@@ -17,6 +18,28 @@ const slideVariants = {
 function ContactPage() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [direction, setDirection] = useState(0);
+  const [scrollLocked, setScrollLocked] = useState(false);
+
+  useEffect(() => {
+    const previous = document.body.style.overflowY;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous || ''; };
+  }, []);
+
+  const handleWheel = (e) => {
+    if (scrollLocked) return;
+    if (e.deltaY > 50) {
+      setScrollLocked(true);
+      setSlide(activeSlide + 1);
+    } else if (e.deltaY < -50) {
+      setScrollLocked(true);
+      setSlide(activeSlide - 1);
+    }
+    // unlock after animation duration (~500ms)
+    if (!scrollLocked) {
+      setTimeout(() => setScrollLocked(false), 600);
+    }
+  };
 
   const slides = [
     <GeneralInquirySlide key="general" />,
@@ -25,6 +48,8 @@ function ContactPage() {
   ];
 
   const setSlide = (newSlide) => {
+    // Guard against out-of-range indices which cause `slides[activeSlide]` to be undefined
+    if (newSlide < 0 || newSlide >= slides.length) return;
     const newDirection = newSlide > activeSlide ? 1 : -1;
     setDirection(newDirection);
     setActiveSlide(newSlide);
@@ -36,6 +61,7 @@ function ContactPage() {
       <Container
         maxWidth={false}
         disableGutters
+        onWheel={handleWheel}
         sx={{
           height: 'calc(100vh - 64px)',
           display: 'flex',

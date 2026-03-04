@@ -1,29 +1,12 @@
-import React, { useState, useMemo, useEffect  } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Container, Typography, Grid, Box, TextField, InputAdornment, Pagination } from '@mui/material'; // Import Pagination
 import SearchIcon from '@mui/icons-material/Search';
 import { motion } from 'framer-motion';
 import AuthorCard from '../components/author/AuthorCard';
 import AuthorFilter from '../components/author/AuthorFilter';
+import { useContext } from 'react';
+import { ApiContext } from '../context/ApiProvider';
 
-// --- MOCK DATA (Expanded for better testing) ---
-const mockAuthors = [
-  { id: 1, firstName: 'Elena', lastName: 'Rodriguez', designation: 'Novelist', role: ['Author'], gender: 'Female', country: 'Spain', imageUrl: 'https://placehold.co/150/FFC300/808080?text=E.R' },
-  { id: 2, firstName: 'Marcus', lastName: 'Cole', designation: 'Professor', role: ['Editor', 'Contributor'], gender: 'Male', country: 'USA', imageUrl: 'https://placehold.co/150/C70039/FFFFFF?text=M.C' },
-  { id: 3, firstName: 'Aisha', lastName: 'Khan', designation: 'Historian', role: ['Author'], gender: 'Female', country: 'India', imageUrl: 'https://placehold.co/150/900C3F/FFFFFF?text=A.K' },
-  { id: 4, firstName: 'Samuel', lastName: 'Chen', designation: 'Journalist', role: ['Contributor'], gender: 'Male', country: 'China', imageUrl: 'https://placehold.co/150/581845/FFFFFF?text=S.C' },
-  { id: 5, firstName: 'Olivia', lastName: 'Grant', designation: 'Novelist', role: ['Author'], gender: 'Female', country: 'UK', imageUrl: 'https://placehold.co/150/2E86C1/FFFFFF?text=O.G' },
-  { id: 6, firstName: 'Ben', lastName: 'Carter', designation: 'Professor', role: ['Editor'], gender: 'Male', country: 'USA', imageUrl: 'https://placehold.co/150/1ABC9C/FFFFFF?text=B.C' },
-  // Add more for pagination
-  { id: 7, firstName: 'Sophia', lastName: 'Bailey', designation: 'Novelist', role: ['Author'], gender: 'Female', country: 'Canada', imageUrl: 'https://placehold.co/150/F39C12/FFFFFF?text=S.B' },
-  { id: 8, firstName: 'Liam', lastName: 'Wright', designation: 'Poet', role: ['Author'], gender: 'Male', country: 'Ireland', imageUrl: 'https://placehold.co/150/2ECC71/FFFFFF?text=L.W' },
-  { id: 9, firstName: 'Chloe', lastName: 'Garcia', designation: 'Historian', role: ['Contributor'], gender: 'Female', country: 'Mexico', imageUrl: 'https://placehold.co/150/E74C3C/FFFFFF?text=C.G' },
-];
-
-const designations = [...new Set(mockAuthors.map(a => a.designation))];
-const roles = [...new Set(mockAuthors.flatMap(a => a.role))];
-const genders = [...new Set(mockAuthors.map(a => a.gender))];
-const countries = [...new Set(mockAuthors.map(a => a.country))];
-// --- END MOCK DATA ---
 
 const containerVariants = { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.1 } } };
 const cardVariants = { hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 1 } };
@@ -31,6 +14,17 @@ const cardVariants = { hidden: { y: 20, opacity: 0 }, visible: { y: 0, opacity: 
 const ITEMS_PER_PAGE = 6; // How many authors to show per page
 
 function AuthorsPage() {
+  const { FetchAuthors, Authors } = useContext(ApiContext)
+
+  useEffect(() => {
+    FetchAuthors()
+  }, [])
+
+  const designations = [...new Set(Authors.map(a => a.designation))];
+  const roles = [...new Set(Authors.flatMap(a => a.role))];
+  const genders = [...new Set(Authors.map(a => a.gender))];
+  const countries = [...new Set(Authors.map(a => a.country))];
+
   // --- NEW STATE for filters and pagination ---
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRoles, setSelectedRoles] = useState([]);
@@ -50,7 +44,7 @@ function AuthorsPage() {
   // --- UPDATED FILTERING LOGIC ---
   const filteredAuthors = useMemo(() => {
     const lowercasedSearchTerm = searchTerm.toLowerCase();
-    return mockAuthors
+    return Authors
       .filter(author => // Search filter
         searchTerm === '' || `${author.firstName} ${author.lastName}`.toLowerCase().includes(lowercasedSearchTerm)
       )
@@ -60,7 +54,7 @@ function AuthorsPage() {
       .filter(author => // Gender filter
         selectedGenders.length === 0 || selectedGenders.includes(author.gender)
       );
-  }, [searchTerm, selectedRoles, selectedGenders]);
+  }, [Authors , searchTerm, selectedRoles, selectedGenders]);
 
   // --- PAGINATION LOGIC ---
   const pageCount = Math.ceil(filteredAuthors.length / ITEMS_PER_PAGE);
@@ -72,7 +66,7 @@ function AuthorsPage() {
   // Reset to page 1 whenever filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, selectedRoles, selectedGenders]);
+  }, [Authors , searchTerm, selectedRoles, selectedGenders]);
 
   return (
     <Container maxWidth="xl" sx={{ mt: 4 }}>

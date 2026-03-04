@@ -8,6 +8,7 @@ import { SpotlightSlide } from './home-slides/SpotlightSlide';
 import { BestSellersSlide } from './home-slides/BestSellersSlide';
 import { PartnersSlide } from './home-slides/PartnersSlide';
 import HomeTabNavigation from '../components/ui/HomeTabNavigation';
+import { useEffect } from 'react';
 
 // --- MOCK DATA ---
 const mockHomepageData = {
@@ -25,10 +26,20 @@ const slideVariants = {
 };
 
 function HomePage() {
+
   const [activeSlide, setActiveSlide] = useState(0);
   const [direction, setDirection] = useState(0);
+  const [scrollLocked, setScrollLocked] = useState(false);
 
-  // We create an array of "slide objects".
+  // Prevent the browser's page scroll while HomePage is mounted so the
+  // footer cannot be revealed by scrolling. Restore previous value on unmount.
+  useEffect(() => {
+    const previous = document.body.style.overflowY;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous || ''; };
+  }, []);
+
+  // slide list for rendering
   const slides = [
     { component: <HeroSlide key="hero" />, hasPadding: false },
     { component: <SpotlightSlide key="spotlight" book={mockHomepageData.bookOfTheMonth} author={mockHomepageData.authorOfTheMonth} />, hasPadding: true },
@@ -44,12 +55,29 @@ function HomePage() {
     setActiveSlide(newSlide);
   };
 
+  // wheel handler for desktop scroll navigation
+  const handleWheel = (e) => {
+    if (scrollLocked) return;
+    if (e.deltaY > 20) {
+      setScrollLocked(true);
+      setSlide(activeSlide + 1);
+    } else if (e.deltaY < -20) {
+      setScrollLocked(true);
+      setSlide(activeSlide - 1);
+    }
+    // unlock after animation duration (~500ms)
+    if (!scrollLocked) {
+      setTimeout(() => setScrollLocked(false), 600);
+    }
+  };
+
   return (
     <>
       <HomeTabNavigation activeSlide={activeSlide} setActiveSlide={setSlide} />
       <Container
         maxWidth={false}
         disableGutters
+        onWheel={handleWheel}
         sx={{
           height: 'calc(100vh - 64px)',
           display: 'flex',

@@ -14,9 +14,9 @@ const slideTabs = [
 ];
 
 function AboutTabNavigation({ activeSlide, setActiveSlide }) {
-  const [isCollapsed, setIsCollapsed] = useState(true);
+  const [isCollapsed, setIsCollapsed] = useState(false);
   return (
-    <Box sx={{ position: 'fixed', top: '50%', right: 0, transform: 'translateY(-50%)', zIndex: 1000 }}>
+    <Box sx={{ position: 'fixed', top: '90%', right: 0, transform: 'translateY(-50%)', zIndex: 1000 }}>
       <motion.div animate={{ width: isCollapsed ? 56 : 'auto' }}>
         <Box sx={{ height: '100%', display: 'flex', alignItems: 'center', backgroundColor: 'background.paper', backdropFilter: 'blur(10px)', borderRadius: '16px 0 0 16px', boxShadow: 3 }}>
           <IconButton onClick={() => setIsCollapsed(!isCollapsed)}>

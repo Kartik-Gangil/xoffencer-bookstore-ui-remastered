@@ -66,26 +66,31 @@ function Navbar() {
 
   return (
     <AppBar
-      position="static"
-      sx={{
-        backgroundColor: (theme) => theme.palette.background.paper,
-        backdropFilter: "blur(10px)",
-        boxShadow: "none",
-      }}
+      position="sticky"
+      sx={({ palette }) => ({
+        backgroundColor: 'transparent', // transparent in both modes
+        backdropFilter: 'blur(8px)',
+        WebkitBackdropFilter: 'blur(8px)',
+        boxShadow: 'none',
+        borderBottom: `1px solid ${palette.mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)'}`,
+      })}
     >
       <Box sx={{ position: 'absolute', inset: 0, overflow: 'hidden' }}>
           {particles.map((_, index) => <Particle key={index} isDarkMode={isDarkMode} />)}
       </Box>
-      <Toolbar>
+      <Toolbar sx={{ px: { xs: 2, md: 4 }, gap: 2 }}>
         <Typography
           variant="h6"
           component={NavLink} // Use NavLink for the title as well
           to="/"
           sx={{
             flexGrow: 1,
-            fontWeight: "bold",
-            textDecoration: "none",
-            color: "text.primary",
+            fontWeight: '700',
+            textDecoration: 'none',
+            color: 'white',
+            letterSpacing: 0.4,
+            display: 'inline-flex',
+            alignItems: 'center',
           }}
         >
           Xoffencer Bookstore
@@ -95,7 +100,7 @@ function Navbar() {
 
         <ThemeToggleButton />
 
-        <Box>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           {/*
             We now use NavLink for all our buttons.
             The 'style' prop can accept a function. React Router gives us an 'isActive' boolean.
@@ -104,7 +109,9 @@ function Navbar() {
           <Button
             component={NavLink}
             to="/store"
-            sx={{ color: "text.primary" }}
+            sx={{
+              color: 'white',
+            }}
             style={({ isActive }) => (isActive ? activeLinkStyle : undefined)}
           >
             Store
@@ -112,7 +119,7 @@ function Navbar() {
           <Button
             component={NavLink}
             to="/authors"
-            sx={{ color: "text.primary" }}
+            sx={{ color: "white" }}
             style={({ isActive }) => (isActive ? activeLinkStyle : undefined)}
           >
             Authors
@@ -120,7 +127,7 @@ function Navbar() {
           <Button
             component={NavLink}
             to="/publications"
-            sx={{ color: "text.primary" }}
+            sx={{ color: "white" }}
             style={({ isActive }) => (isActive ? activeLinkStyle : undefined)}
           >
             Publications
@@ -128,7 +135,7 @@ function Navbar() {
           <Button
             component={NavLink}
             to="/contact"
-            sx={{ color: "text.primary" }}
+            sx={{ color: "white" }}
             style={({ isActive }) => (isActive ? activeLinkStyle : undefined)}
           >
             Contact us
@@ -136,7 +143,7 @@ function Navbar() {
           <Button
             component={NavLink}
             to="/about"
-            sx={{ color: "text.primary" }}
+            sx={{ color: "white" }}
             style={({ isActive }) => (isActive ? activeLinkStyle : undefined)}
           >
             About us
@@ -147,8 +154,8 @@ function Navbar() {
         {auth.user ? (
           // If the user IS logged in, show the Avatar and Menu
           <>
-            <IconButton onClick={handleMenuOpen} sx={{ ml: 1 }}>
-              <Avatar sx={{ width: 32, height: 32, bgcolor: "primary.main" }}>
+            <IconButton onClick={handleMenuOpen} sx={{ ml: 1, '&:hover': { bgcolor: 'action.hover' } }}>
+              <Avatar sx={{ width: 34, height: 34, bgcolor: 'primary.main', fontWeight: 700 }}>
                 {auth.user.firstName.charAt(0)}
               </Avatar>
             </IconButton>
@@ -178,7 +185,7 @@ function Navbar() {
             component={NavLink}
             to="/login"
             size="large"
-            sx={{ color: "text.primary", ml: 1 }}
+            sx={{ color: 'white', ml: 1, '&:hover': { color: 'primary.main' } }}
           >
             <PersonOutline />
           </IconButton>
@@ -188,7 +195,7 @@ function Navbar() {
           component={NavLink}
           to="/cart"
           size="large"
-          sx={{ color: "text.primary" }}
+          sx={{ color: 'white', ml: 1, '&:hover': { color: 'primary.main' } }}
         >
           <Badge badgeContent={totalItems} color="primary">
             <ShoppingCart />

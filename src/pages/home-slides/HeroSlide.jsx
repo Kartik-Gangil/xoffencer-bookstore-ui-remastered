@@ -1,11 +1,13 @@
 import React from 'react';
-import { Box, Typography, Button } from '@mui/material';
+import { Box, Typography, Button, useTheme } from '@mui/material';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
 const heroBackgroundUrl = 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=2190';
 
 export function HeroSlide() {
+  const theme = useTheme();
+  const isDarkMode = theme.palette.mode === 'dark';
   return (
     <Box sx={{
       height: 'calc(100vh - 64px)',
@@ -28,7 +30,7 @@ export function HeroSlide() {
           content: '""',
           position: 'absolute',
           top: 0, left: 0, width: '100%', height: '100%',
-          backgroundColor: 'rgba(0, 0, 0, 0.6)',
+          backgroundColor: isDarkMode ? 'rgba(0, 0, 0, 0.6)' : 'rgba(0, 0, 0, 0.3)',
         }
       }}/>
 
